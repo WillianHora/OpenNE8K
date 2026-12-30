@@ -1,21 +1,23 @@
-# huawei-sim — Simulador CLI Huawei NE40E / NetEngine 8000 (BRAS PPPoE)
+# OpenNE8K — Simulador do Huawei VRP8 (NE40E / NetEngine 8000)
 
-Simulador para laboratório que se comporta como um concentrador Huawei com VRP8. Serve para desenvolver e testar o **huaweibox** e a integração com o **ERP** sem precisar da imagem oficial nem mexer na rede de produção.
+Simulador do **VRP8**, o sistema dos roteadores Huawei NE40E e NetEngine 8000, para uso em laboratório. Reproduz a CLI (views, `?`, Tab, `commit` em duas etapas, rollback e mensagens de erro) e o funcionamento como BRAS: PPPoE, AAA/RADIUS, BGP, SNMP e NetStream. Serve para estudar o VRP8, testar automações e validar integrações com RADIUS, ERP e monitoramento sem precisar da imagem oficial nem mexer na rede de produção.
 
-> Não é um equipamento real nem substitui a homologação no NE8000. Os formatos de saída imitam o VRP8, mas podem diferir em detalhes da versão da sua rede. Veja a seção "Ajustar ao seu NE8000".
+O pacote e os scripts usam o nome `huawei-sim`.
+
+> Projeto independente, sem vínculo com a Huawei. Não é um equipamento real nem substitui a homologação no NE8000. Os formatos de saída imitam o VRP8, mas podem diferir em detalhes da versão da sua rede. Veja a seção "Ajustar ao seu NE8000".
 
 ## O que ele simula
 
 | Recurso | Como acessar | Para que serve |
 |---|---|---|
-| CLI VRP8 com `?`, Tab, histórico e `---- More ----` | SSH porta **2222** / Telnet porta **2323** | huaweibox via Netmiko/Paramiko/telnet |
+| CLI VRP8 com `?`, Tab, histórico e `---- More ----` | SSH porta **2222** / Telnet porta **2323** | estudar a CLI e testar automações (Netmiko, Paramiko, telnet) |
 | **Servidor PPPoE real** nas placas da VM (PAP/CHAP, IP e DNS do pool, tráfego roteado) | cliente PPPoE (MikroTik, roteador) na interface de acesso | assinante de verdade discando no lab |
 | AAA, domínios, pools IPv4/IPv6, banda por qos-profile | `display access-user`, `cut access-user` | sessões, autenticação, IP do pool, banda |
 | Autenticação RADIUS (PAP) + Accounting Start/Interim/Stop/**On/Off** | o simulador é o **NAS** e fala com o RADIUS do ERP | ERP vê o cliente online, consumo, tempo |
 | Failover entre servidores RADIUS (peso, `master-backup`/`loading-share`, estado up/down) | `display radius-server configuration` | testar RADIUS secundário |
 | Fila de accounting: Start/Stop guardados durante quedas e reenviados em ordem | `display radius-server packet` | testar sessões órfãs no `radacct` |
 | CoA e Disconnect (RFC 5176), com Message-Authenticator | UDP **3799** | ERP troca plano / bloqueia / derruba |
-| Rotatividade (quedas e reconexões) | `churn` no `config.json` | testar como huaweibox e ERP acompanham |
+| Rotatividade (quedas e reconexões) | `churn` no `config.json` | testar como o ERP e o monitoramento acompanham |
 | SNMP v1/v2c (IF-MIB com contadores 64 bits, BGP4-MIB, CPU/memória Huawei) + traps | UDP **1161** | gráficos de link, NOC, alarmes |
 | **BGP** real (sessões TCP, IPv4 e IPv6, MD5) anunciando os pools do BRAS | TCP **179** + CLI `bgp` | testar peering, anúncio de pools, monitoramento de sessão |
 | **NetFlow/NetStream** v5, v9 e IPFIX gerado pelo tráfego dos assinantes | UDP para o coletor (`ip netstream export host`) | coletor de fluxo, top talkers, AS de destino |
@@ -71,7 +73,7 @@ Comandos acima do nível do usuário ficam ocultos no `?` e retornam `Unrecogniz
 
 - **Bloquear:** `local-user tecnico state block` recusa o login sem apagar o usuário. `state active` libera de novo.
 - **Motivo da recusa:** aparece no log de eventos (`cli-login-failed`, campo `reason`), por exemplo `wrong password`, `user is blocked` ou `service-type telnet is not configured for the user`.
-- **Sessões abertas:** `display users` lista cada VTY com usuário, IP, tipo (SSH/TEL) e tempo ocioso, com `+` na sua. `free user-interface vty N` derruba uma sessão, por exemplo para testar como o huaweibox reage a uma queda.
+- **Sessões abertas:** `display users` lista cada VTY com usuário, IP, tipo (SSH/TEL) e tempo ocioso, com `+` na sua. `free user-interface vty N` derruba uma sessão, por exemplo para testar como uma automação reage a uma queda.
 - **Limites:** são 21 VTYs no máximo. A partir daí, o login recebe `The number of VTY users reaches the upper limit`. `user-interface vty 0 4` / `idle-timeout M S` desconecta sessões ociosas (desligado por padrão).
 
 **Modo estrito** (`"strict_login": true` no `config.json`). O login de `local-user` passa a exigir o que o NE8000 exige:
@@ -92,7 +94,7 @@ Sem o modo estrito, esses comandos são aceitos e aparecem na configuração, ma
 ### Commit em duas etapas e rollback
 
 - Alterações ficam na configuração candidata (prompt `[*...]`) até o `commit`. Sair sem commit pergunta `[Y/N/C]`.
-- `commit trial [segundos]` (60 a 65535, padrão 600) aplica e desfaz sozinho se não for confirmado com `commit` dentro do prazo. `abort trial` desfaz na hora e `display configuration trial status` mostra o tempo restante. É o fluxo que o huaweibox usa nas operações arriscadas.
+- `commit trial [segundos]` (60 a 65535, padrão 600) aplica e desfaz sozinho se não for confirmado com `commit` dentro do prazo. `abort trial` desfaz na hora e `display configuration trial status` mostra o tempo restante. É o fluxo indicado para mudanças arriscadas, como as que podem cortar o próprio acesso.
 - `commit label NOME`, `abort` (descarta e volta para a user view), `display configuration candidate [changes]`.
 - `display configuration commit list`, `rollback configuration to commit-id N`, `rollback configuration to label NOME` e `rollback configuration last N`, todos na user view.
 - O commit **reaplica as suas alterações sobre a configuração atual**. Mudanças feitas nesse meio-tempo por outra sessão são mantidas. Se alguma alteração não puder mais ser aplicada, por exemplo porque outra pessoa apagou o pool, o commit avisa com `Warning: "..." was not applied`.
@@ -258,7 +260,7 @@ O que for alterado pela CLI com `commit` fica salvo em `sim_state.json`. Para vo
 ## Integração com o ERP
 
 ```
-  ERP (cadastro, planos, bloqueio)                    huaweibox
+  ERP (cadastro, planos, bloqueio)              automação / NMS
      │  RADIUS 1812/1813  ▲  CoA/DM 3799                 │ SSH 2222 / SNMP
      ▼                    │                              ▼
   ┌──────────────────────────────────────────────────────────┐
@@ -307,9 +309,9 @@ O CoA/DM localiza a sessão por `User-Name`, `Acct-Session-Id`, `Framed-IP-Addre
 
 Erros de integração aparecem claros em `display aaa online-fail-record` e no log de eventos: `radius-timeout` (IP/porta/firewall), `radius-bad-secret` (secret diferente), `auth-reject`, `no-ip` (pool cheio), `ip-conflict`.
 
-## Integração com o huaweibox
+## Automação da CLI (Netmiko)
 
-Aponte o huaweibox para o simulador como se fosse o NE8000:
+Conecte no simulador como se fosse o NE8000:
 
 ```python
 from netmiko import ConnectHandler
@@ -320,11 +322,11 @@ bras.send_config_set(["aaa", "cut access-user username cliente1@erp"], exit_conf
 bras.commit(); bras.exit_config_mode()
 ```
 
-Para testar permissões, use o usuário `monitor` (nível 1, só `display`) ou crie um `local-user` na CLI com o nível que quiser. Depois, entre com eles na tela **Conectar** do huaweibox (IP do Windows, porta 2222). `display users` mostra a conexão do huaweibox, e `free user-interface vty N` simula a queda.
+Para testar permissões, use o usuário `monitor` (nível 1, só `display`) ou crie um `local-user` na CLI com o nível que quiser. Depois, conecte com eles no IP da máquina do simulador, porta 2222. `display users` mostra a sessão aberta, e `free user-interface vty N` simula a queda.
 
 ## Rotatividade
 
-Com `churn.enabled` no `config.json`, o BRAS derruba assinantes sozinho de tempos em tempos (`lost-carrier`, `user-request`, `port-error`), mandando Terminate-Request e PADT ao cliente, que redisca como na vida real. Serve para testar como o huaweibox e o ERP acompanham quedas.
+Com `churn.enabled` no `config.json`, o BRAS derruba assinantes sozinho de tempos em tempos (`lost-carrier`, `user-request`, `port-error`), mandando Terminate-Request e PADT ao cliente, que redisca como na vida real. Serve para testar como o ERP e o monitoramento acompanham quedas.
 
 ## Subinterfaces dot1q e QinQ
 
@@ -446,7 +448,7 @@ A configuração padrão (`config.json`) já liga o agente com a community `publ
 | IP-MIB `ipAddrTable` | `1.3.6.1.2.1.4.20.1` | IPs das interfaces e o ifIndex de cada um |
 | BGP4-MIB | `1.3.6.1.2.1.15` | bgpLocalAs, bgpIdentifier e `bgpPeerTable` (estado 1..6, AS remoto, updates/mensagens, tempo estabelecido...). Só peers IPv4, como na MIB |
 | HUAWEI-ENTITY-EXTENT-MIB | `1.3.6.1.4.1.2011.5.25.31.1.1.1.1.{5,7,11}.<entity_index>` | CPU, memória e temperatura (mesma carga do `display cpu-usage`) |
-| Laboratório | `snmp.custom_oids` | assinantes online, online por domínio e uso dos pools. **Troque pelos OIDs Huawei que o huaweibox consulta.** |
+| Laboratório | `snmp.custom_oids` | assinantes online, online por domínio e uso dos pools. **Troque pelos OIDs Huawei que o seu monitoramento consulta.** |
 
 **Contadores de interface:** o tráfego simulado de cada assinante soma na interface de acesso (e na física dela) como entrada = upload / saída = download, e no `uplink_interface` ao contrário. Com assinantes conectados, um gráfico de link (Cacti, Zabbix, LibreNMS, IXC) feito sobre `ifHCInOctets`/`ifHCOutOctets` do uplink mostra o consumo total do BRAS.
 
@@ -546,7 +548,7 @@ Cada BRAS tem estado próprio (`sim_state_BRAS-01.json` etc.).
 
 ## Ajustar ao seu NE8000
 
-O parser do huaweibox precisa casar com a saída **real** do seu equipamento. O jeito mais seguro é usar os testes golden:
+Se você usa um parser sobre a saída dos comandos, ela precisa ser igual à do seu equipamento **real**. O jeito mais seguro de garantir isso é usar os testes golden:
 
 1. Rode o comando no NE8000 de produção, ou peça a alguém com acesso.
 2. Troque os dados sensíveis pelos do cenário de teste (veja `scenario()` em `tests/test_golden.py`: `teste@isp1` com MAC `00e0-fc12-3456` e `cliente2@isp1`).
