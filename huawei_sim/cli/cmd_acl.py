@@ -1,4 +1,4 @@
-"""ACL (aba Firewall do huaweibox): acl number, rule, undo rule, description, step e display acl."""
+"""ACL: acl number, rule, undo rule, description, step e display acl."""
 from __future__ import annotations
 
 import ipaddress

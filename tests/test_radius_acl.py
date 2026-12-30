@@ -250,7 +250,7 @@ class TrialAndCliTests(Base):
         out = await self.cmds(c, "rule 5 permit destination 1.1.1.1 0")
         self.assertIn("Wrong parameter", out)
         await self.cmds(c, "rule 5 permit source 192.168.0.0 0.0.255.255", "quit")
-        # remoção como o huaweibox faz
+        # remoção como uma automação faz
         await self.cmds(c, "acl number 3000", "undo rule 20", "quit", "undo acl number 2000", "commit")
         self.assertNotIn("20", self.dev.running.acls["3000"]["rules"])
         self.assertNotIn("2000", self.dev.running.acls)

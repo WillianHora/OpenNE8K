@@ -1,6 +1,6 @@
 """Compara as saídas dos comandos display com arquivos de referência em tests/golden/.
 
-Para que o parser do huaweibox funcione igual no simulador e no NE8000, cole em tests/golden/<arquivo>.txt
+Para que um parser da CLI funcione igual no simulador e no NE8000, cole em tests/golden/<arquivo>.txt
 a saída REAL do equipamento (trocando logins, IPs e MACs pelos do cenário abaixo) e ajuste o simulador até o
 teste passar. Datas, horários, tempo online e Acct-Session-Id são mascarados antes da comparação.
 

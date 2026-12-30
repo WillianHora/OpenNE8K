@@ -13,7 +13,7 @@ MIBs atendidas:
   - BGP4-MIB (RFC 4273): bgpVersion, bgpLocalAs, bgpIdentifier e bgpPeerTable
   - HUAWEI-ENTITY-EXTENT-MIB hwEntityCpuUsage/hwEntityMemUsage/hwEntityTemperature
   - OIDs de laboratório configuráveis em snmp.custom_oids (padrão: total de assinantes online,
-    online por domínio e uso de pool). Troque pelos OIDs Huawei reais que o huaweibox consulta.
+    online por domínio e uso de pool). Troque pelos OIDs Huawei reais que o seu monitoramento consulta.
 Traps: coldStart, linkDown/linkUp (shutdown/undo shutdown), bgpEstablished/bgpBackwardTransition,
 servidor RADIUS fora/de volta (OIDs configuráveis).
 """

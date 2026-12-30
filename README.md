@@ -186,6 +186,8 @@ O simulador vira um nó de roteador no lab: o console do nó abre direto na CLI 
 
 O `ping`, o `tracert` e o `display arp` são de verdade: usam o ping e o traceroute do Linux da VM e a tabela de vizinhos do kernel. Destino sem rota ou sem resposta dá `Request time out`, e o `display arp` mostra o MAC real de quem respondeu. Fora da VM (Docker, Windows, Ubuntu), eles usam a rede da própria máquina. Funciona no EVE-NG Community, no Pro e no PNETLab.
 
+**Jeito mais rápido:** baixe a imagem pronta em [Releases](https://github.com/WillianHora/OpenNE8K/releases) e siga o [passo a passo de instalação](docs/INSTALAR-EVE-NG-PNETLAB.md).
+
 **Gerar e instalar** (no servidor do EVE-NG/PNETLab, que já tem QEMU; precisa de internet para baixar o Debian 13 e os pacotes):
 
 ```bash
@@ -242,9 +244,8 @@ O que é salvo com `commit` fica em `/var/lib/huawei-sim/sim_state.json` e sobre
 | `radius_dead_time` | Segundos que um servidor sem resposta fica `down` (vai para o fim da fila). |
 | `acct_cache` | Fila de accounting: Start/Stop que não chegaram ao RADIUS são guardados (até `max`) e reenviados em ordem a cada `retry_s` segundos. |
 | `restart_behavior` | `clean` (padrão): envia **Accounting-On** ao iniciar e **Accounting-Off** ao sair, como um BRAS que reinicia. `persist`: salva as sessões em `sim_state_sessions.json` e as restaura ao iniciar. |
-| `coa.secret` | Secret do CoA/DM para clientes **sem** `radius-server authorization` configurado. Com `coa.require_authorization: true`, esses clientes são descartados, como no NE8000. |
+| `coa.port` | Porta UDP base do CoA/DM (padrão 3799). Quem pode mandar CoA/DM e com qual secret vem só do `radius-server authorization` da configuração, como no NE8000. |
 | `interim_interval` | Intervalo do Interim-Update (o `Acct-Interim-Interval` do RADIUS tem prioridade). |
-| `default_rates_kbps` | Banda usada quando o RADIUS não manda taxa nem qos-profile. |
 | `traffic_profiles` | Só para sessões simuladas restauradas (`restart_behavior: persist`): perfis de tráfego (`light`, `heavy`, `idle`): peso e fração da banda usada. Assinantes `idle` caem por `Idle-Timeout`. |
 | `churn` | Rotatividade automática: quedas por minuto, causas e atraso de reconexão. |
 | `syslog` | Envio de eventos por syslog (desligado por padrão). |
@@ -280,7 +281,7 @@ O que for alterado pela CLI com `commit` fica salvo em `sim_state.json`. Para vo
    - o IP do computador onde roda o simulador;
    - o mesmo secret do `radius_groups.erp.shared_key`;
    - o tipo **Huawei**, se o ERP pedir;
-   - a porta de CoA/Disconnect **3799**, com o secret do `coa.secret`.
+   - a porta de CoA/Disconnect **3799**, com o mesmo secret configurado no simulador em `radius-server authorization IP-DO-ERP shared-key-cipher SECRET` (sem essa linha o simulador ignora o CoA/Disconnect, como o NE8000).
 2. **No `config.json`**, aponte `radius_groups.erp` para o IP do RADIUS do ERP.
 3. **Cadastre no ERP um cliente de teste** com login PPPoE, por exemplo `cliente1@erp`. O domínio `@erp` faz o simulador consultar o RADIUS. Se o ERP usa logins sem domínio, mude `default_domain` para `erp`.
 4. **Teste a autenticação sem criar sessão:** na CLI, `test-aaa cliente1@erp senha radius-template erp`. O comando mostra os atributos que o ERP devolveu.
@@ -301,7 +302,13 @@ O que for alterado pela CLI com `commit` fica salvo em `sim_state.json`. Para vo
 | `Huawei-Domain-Name` (2011/138) | move o usuário de domínio (ex.: bloqueio) | — |
 | `Filter-Id` (11), `Session-Timeout` (27), `Idle-Timeout` (28), `Acct-Interim-Interval` (85) | aplicados | atualizados |
 
-O CoA/DM localiza a sessão por `User-Name`, `Acct-Session-Id`, `Framed-IP-Address` ou `Calling-Station-Id` (MAC). Se o pacote trouxer `Message-Authenticator`, ele é validado. O secret usado é o do `radius-server authorization` do IP que enviou o pacote.
+**CoA/DM, como no NE8000:**
+- só é aceito do IP de origem configurado em `radius-server authorization IP [destination-port P] shared-key-cipher SECRET [server-group G]`. Outro IP, secret errado ou pacote que chegou em porta diferente do `destination-port` (padrão 3799) é **descartado sem resposta** (o ERP vê "No reply"). Os descartes aparecem em `display radius-server packet`;
+- com `server-group G`, o CoA/DM só alcança usuários de domínio que usam o grupo `G`;
+- a sessão é localizada por `User-Name`, `Acct-Session-Id`, `Framed-IP-Address` e `Calling-Station-Id` (MAC); todos os que vierem no pacote precisam bater. Sessão não encontrada → NAK com `Error-Cause` 503. O ERP manda `User-Name` + `Framed-IP-Address` + um atributo de taxa por CoA, e só `User-Name` no Disconnect;
+- se o pacote trouxer `Message-Authenticator`, ele é validado.
+
+**Banda:** taxa do RADIUS (`Huawei-Input/Output-Average-Rate`, com `Peak-Rate` o limite é o pico) tem prioridade sobre o `Huawei-Qos-Profile-Name`; sem nenhum dos dois o usuário fica sem limite (`-` no `display access-user ... verbose`). No cliente PPPoE real a banda é aplicada de verdade, como um CAR: o que passa da taxa é descartado, em cada sentido (Input = upload, Output = download). Um CoA com taxa ou qos-profile muda o limite na hora, sem derrubar a sessão. O balde (CBS) é de 200 ms na taxa (mínimo 16 KB), então um teste curto pode passar um pouco da taxa no começo.
 
 **Accounting:**
 - é enviado em segundo plano, então um RADIUS de accounting fora do ar não atrasa o login;
@@ -407,7 +414,7 @@ Exemplo de assinante MikroTik (RouterOS 7) ligado na GE0/0/2:
     add-default-route=yes use-peer-dns=yes disabled=no
 ```
 
-Limitações: só IPv4 por enquanto (o IPv6CP é recusado e o cliente segue em IPv4); a banda do plano (CIR) aparece nos displays e no accounting, mas o tráfego não é limitado; o NetFlow usa os bytes reais da sessão, mas os destinos dos fluxos continuam simulados. Fora da VM (Windows, Docker, Ubuntu sem `host_interfaces`) o servidor PPPoE não sobe. Ajustes em `pppoe` no `config.json`: `enabled`, `mru`, `echo_interval_s`, `echo_timeout_s`.
+Limitações: só IPv4 por enquanto (o IPv6CP é recusado e o cliente segue em IPv4); o NetFlow usa os bytes reais da sessão, mas os destinos dos fluxos continuam simulados. Fora da VM (Windows, Docker, Ubuntu sem `host_interfaces`) o servidor PPPoE não sobe. Ajustes em `pppoe` no `config.json`: `enabled`, `mru`, `echo_interval_s`, `echo_timeout_s`.
 
 ## SNMP
 

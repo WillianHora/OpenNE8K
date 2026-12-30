@@ -171,7 +171,7 @@ cmd_testar() {
     echo
     echo "  IPs desta máquina: $(hostname -I 2>/dev/null || echo '?')"
     echo "  Conectar (no próprio PC):  ssh admin@127.0.0.1 -p $(porta ssh)    senha: Huawei@123"
-    echo "  huaweibox:                 IP 127.0.0.1 (ou um dos IPs acima)  porta $(porta ssh)"
+    echo "  Automação/NMS:             IP 127.0.0.1 (ou um dos IPs acima)  porta $(porta ssh)"
     return $ok
 }
 
