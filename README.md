@@ -580,3 +580,13 @@ python -m unittest -v tests.test_e2e tests.test_features tests.test_golden tests
 ```
 
 Os testes cobrem o servidor PPPoE (um cliente PPPoE de teste disca com CHAP e PAP, local e RADIUS, troca dados e é derrubado), CLI via Telnet (`?`, Tab, histórico, paginação, erros com `^`, commit, níveis, rollback), commit sem perder mudanças de outras sessões, RADIUS (atributos, IPv6, QoS, failover, Accounting-On/Off, accounting assíncrono), CoA/DM com Message-Authenticator, churn, cenários, idle-cut, persistência, SNMP (walk v1/v2c, GETBULK, contadores, BGP4-MIB, traps), BGP (dois simuladores fazendo peering: troca de rotas IPv4/IPv6, withdraw no commit, reset, AS errado, ignore), NetFlow (v5/v9/IPFIX decodificados, ifIndex, filtro por interface), syslog, várias instâncias e as saídas golden.
+
+## Contribuir
+
+Faça um fork, crie uma branch e abra um Pull Request. O passo a passo está no [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licença
+
+Copyright 2026 Willian Santos Hora e colaboradores. Distribuído sob a [Apache License 2.0](LICENSE).
+
+A imagem para EVE-NG/PNETLab inclui o Debian e outros pacotes, que seguem as próprias licenças. Huawei, VRP e NetEngine são marcas da Huawei, citadas só para identificar o equipamento simulado.
