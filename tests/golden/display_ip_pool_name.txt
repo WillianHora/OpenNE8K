@@ -1,0 +1,13 @@
+# display ip pool name pool1
+  Pool-Name      : pool1
+  Pool-No        : 0
+  Lease          : 3 Days 0 Hours 0 Minutes
+  Position       : Local           Status           : Unlocked
+  Gateway-0      : 100.64.0.1      Mask             : 255.255.252.0
+  DNS-Server0    : 8.8.8.8
+  DNS-Server1    : 1.1.1.1
+  -----------------------------------------------------------------------------
+  ID    start           end             total  used   idle   conflict  disable
+  -----------------------------------------------------------------------------
+  0     100.64.0.2      100.64.3.254    1021   2      1019   0         0
+  -----------------------------------------------------------------------------

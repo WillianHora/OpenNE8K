@@ -1,0 +1,16 @@
+[Unit]
+Description=Simulador Huawei NE8000 (huawei-sim)
+After=network.target
+Wants=network.target
+
+[Service]
+WorkingDirectory=/var/lib/huawei-sim
+Environment=PYTHONPATH=/opt/huawei-sim PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 -m huawei_sim --config /etc/huawei-sim/config.json --state /var/lib/huawei-sim/sim_state.json
+Restart=always
+RestartSec=2
+KillSignal=SIGINT
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target

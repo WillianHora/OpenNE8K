@@ -1,0 +1,24 @@
+# display ip interface brief
+*down: administratively down
+^down: standby
+(l): loopback
+(s): spoofing
+(E): E-Trunk down
+The number of interface that is UP in Physical is 12
+The number of interface that is DOWN in Physical is 0
+The number of interface that is UP in Protocol is 3
+The number of interface that is DOWN in Protocol is 9
+
+Interface                         IP Address/Mask      Physical   Protocol  VPN
+GigabitEthernet0/0/0              192.168.36.1/24      up         up        --
+GigabitEthernet0/0/1              unassigned           up         down      --
+GigabitEthernet0/0/2              unassigned           up         down      --
+GigabitEthernet0/0/2.100          unassigned           up         down      --
+GigabitEthernet0/0/3              unassigned           up         down      --
+GigabitEthernet0/0/4              unassigned           up         down      --
+GigabitEthernet0/0/5              unassigned           up         down      --
+GigabitEthernet0/0/6              unassigned           up         down      --
+GigabitEthernet0/0/7              unassigned           up         down      --
+GigabitEthernet0/0/8              unassigned           up         down      --
+LoopBack0                         10.255.255.1/32      up         up(s)     --
+Virtual-Template1                 unassigned           up         up(s)     --

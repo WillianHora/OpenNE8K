@@ -1,0 +1,13 @@
+# display radius-server configuration
+  ------------------------------------------------------------------
+  Server-group-name   : erp
+  Shared-key          : ******
+  Timeout-interval(s) : 3
+  Retransmission      : 2
+  Dead-time(s)        : 60
+  Algorithm           : master-backup
+  Source              : -
+  NAS-IP-Address      : 192.168.36.1
+  Authentication-server 0: 192.168.36.50:1812 weight 0  [state: up]
+  Accounting-server     0: 192.168.36.50:1813 weight 0  [state: up]
+  ------------------------------------------------------------------

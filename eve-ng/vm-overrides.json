@@ -1,0 +1,26 @@
+{
+  "_comment": "Aplicado por cima do config.json na imagem EVE-NG/PNETLab (portas padrao e rede real da VM).",
+  "ports": { "ssh": 22, "telnet": 23 },
+  "ssh_host_key": "/var/lib/huawei-sim/ssh_host_key",
+  "nas_ip": "auto",
+  "mgmt_interface": "GigabitEthernet0/0/0",
+  "host_interfaces": {
+    "GigabitEthernet0/0/0": "eth0",
+    "GigabitEthernet0/0/1": "eth1",
+    "GigabitEthernet0/0/2": "eth2",
+    "GigabitEthernet0/0/3": "eth3",
+    "GigabitEthernet0/0/4": "eth4",
+    "GigabitEthernet0/0/5": "eth5",
+    "GigabitEthernet0/0/6": "eth6",
+    "GigabitEthernet0/0/7": "eth7",
+    "GigabitEthernet0/0/8": "eth8",
+    "LoopBack0": "lo"
+  },
+  "snmp": { "port": 161 },
+  "initial_config": {
+    "sysname": "NE8000-SIM",
+    "interfaces": {
+      "GigabitEthernet0/0/0": ["description GERENCIA", "ip address dhcp-alloc"]
+    }
+  }
+}

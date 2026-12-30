@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+sim_state*.json
+ssh_host_key
+tests/
+.git/
+build/
+mac-seed

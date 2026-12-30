@@ -1,0 +1,9 @@
+# display domain name isp1
+  Domain-name                     : isp1
+  Domain-state                    : Active
+  Authentication-scheme-name      : auth-local
+  Accounting-scheme-name          : acct-none
+  RADIUS-server-template          : -
+  IP-pool                         : pool1
+  IPv6-pool                       : v6-nd v6-pd
+  Online-number                   : 2

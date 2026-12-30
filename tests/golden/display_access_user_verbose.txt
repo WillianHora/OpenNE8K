@@ -1,0 +1,54 @@
+# display access-user username teste@isp1 verbose
+  ------------------------------------------------------------------------------
+  Basic:
+  User access index                : 1
+  State                            : Used
+  User name                        : teste@isp1
+  Domain name                      : isp1
+  User backup state                : No
+  User access interface            : GigabitEthernet0/0/2.100
+  User access PeVlan/CeVlan        : -/100
+  User MAC                         : 00e0-fc12-3456
+  User IP address                  : 100.64.0.2
+  User IP netmask                  : 255.255.255.255
+  User gateway address             : 100.64.0.1
+  User IPv6 address                : -
+  User IPv6 link local address     : fe80::2e0:fcff:fe12:3456
+  User IPv6 prefix                 : 2001:db8:100::/64
+  User IPv6 PD prefix              : 2001:db8:8000::/56
+  User access type                 : PPPoE
+  User authentication type         : PPP authentication
+  Agent-circuit-id                 : -
+  Agent-remote-id                  : -
+
+  AAA:
+  User authentication type         : PPP authentication
+  Current authen method            : Local
+  Authen result                    : Success
+  Authen state                     : Authed
+  Current accounting method        : None
+  Realtime-accounting-switch       : Close
+  Realtime-accounting-interval(sec): 300
+  Access start time                : <DATETIME>
+  Accounting start time            : <DATETIME>
+  Online time (h:min:sec)          : <ONLINE>
+  Accounting state                 : Idle
+  Acct-session-id                  : <ACCTID>
+  Session-timeout(sec)             : -
+  Idle-cut(sec)                    : -
+  MTU                              : 1492
+
+  QoS:
+  QoS-profile name                 : -
+  Up committed information rate    : -
+  Up peak information rate         : -
+  Down committed information rate  : -
+  Down peak information rate       : -
+  User-group / Filter-Id           : -
+
+  Flow Statistic:
+  Up packets number(high,low)      : (0,0)
+  Up bytes number(high,low)        : (0,0)
+  Down packets number(high,low)    : (0,0)
+  Down bytes number(high,low)      : (0,0)
+  ------------------------------------------------------------------------------

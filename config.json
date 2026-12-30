@@ -1,0 +1,123 @@
+{
+  "model": "NetEngine 8000 M8",
+  "software_version": "V800R021C10SPC600",
+  "listen": "0.0.0.0",
+  "ports": { "ssh": 2222, "telnet": 2323 },
+  "ssh_host_key": "ssh_host_key",
+
+  "cli_users": {
+    "admin": "Huawei@123",
+    "automacao": "Huawei@123",
+    "monitor": { "password": "Huawei@123", "level": 1 }
+  },
+  "strict_login": false,
+  "screen_length": 24,
+
+  "nas_ip": "192.168.36.1",
+  "radius_source_ip": null,
+  "radius_timeout": 3,
+  "radius_retries": 2,
+  "radius_dead_time": 60,
+  "interim_interval": 300,
+  "traffic_tick_seconds": 5,
+  "max_sessions_per_user": 1,
+  "restart_behavior": "clean",
+  "license_bas_users": 64000,
+
+  "coa": { "enabled": true, "port": 3799 },
+  "acct_cache": { "enabled": true, "max": 10000, "retry_s": 30, "status": ["start", "stop"] },
+
+  "default_domain": "isp1",
+  "default_access_interface": "GigabitEthernet0/0/2.100",
+  "default_vlan": 100,
+  "interfaces": ["GigabitEthernet0/0/0", "GigabitEthernet0/0/1", "GigabitEthernet0/0/2", "GigabitEthernet0/0/3", "GigabitEthernet0/0/4", "GigabitEthernet0/0/5", "GigabitEthernet0/0/6", "GigabitEthernet0/0/7", "GigabitEthernet0/0/8"],
+  "uplink_interface": "GigabitEthernet0/0/1",
+
+  "traffic_profiles": {
+    "light": { "weight": 60, "down": [0.02, 0.15], "up": [0.01, 0.05] },
+    "heavy": { "weight": 25, "down": [0.30, 0.80], "up": [0.05, 0.30] },
+    "idle":  { "weight": 15, "down": [0, 0], "up": [0, 0] }
+  },
+  "churn": { "enabled": false, "drops_per_minute": 2, "reconnect_delay_s": [5, 60],
+             "causes": ["lost-carrier", "user-request", "port-error"] },
+
+  "syslog": { "enabled": false, "server": "127.0.0.1", "port": 514, "facility": 23, "all_events": false },
+  "pppoe": { "enabled": true, "mru": 1492, "echo_interval_s": 20, "echo_timeout_s": 60, "tun_name": "pppoe0" },
+  "snmp": {
+    "enabled": true, "port": 1161,
+    "sys_object_id": "1.3.6.1.4.1.2011", "entity_index": 16842753,
+    "custom_oids": {
+      "online_users": "1.3.6.1.4.1.99999.1.1.0",
+      "online_by_domain": "1.3.6.1.4.1.99999.1.2",
+      "pool_usage": "1.3.6.1.4.1.99999.1.3"
+    },
+    "trap_oids": {
+      "radius-server-down": "1.3.6.1.4.1.99999.2.1",
+      "radius-server-up": "1.3.6.1.4.1.99999.2.2"
+    }
+  },
+  "bgp": { "enabled": true, "listen_port": 179, "connect_port": 179, "connect_retry_s": 10,
+           "max_prefixes": 200000, "source_ip": null },
+  "netflow": { "enabled": true, "flows_per_session": [2, 6], "conversation_lifetime_s": [15, 300],
+               "ipv6_share": 0.4, "bgp_destination_share": 0.5, "template_refresh_s": 60,
+               "template_refresh_packets": 20, "observation_domain": 0,
+               "uplink_next_hop": null, "uplink_next_hop6": null },
+
+  "initial_config": {
+    "sysname": "BRAS-LAB-01",
+    "bgp": {
+      "asn": 65000, "router_id": "10.255.255.1",
+      "peers": {},
+      "ipv4": { "networks": [], "import": ["unr"] },
+      "ipv6": { "networks": [], "import": ["unr"] }
+    },
+    "netstream": { "version": "9", "hosts": [], "active_min": 1, "inactive_s": 15 },
+    "snmp": { "enabled": true, "complexity_check": false, "communities": { "public": { "access": "read" } },
+              "versions": ["v1", "v2c", "v3"], "contact": "noc@lab", "location": "lab", "trap_enable": true },
+    "pools": {
+      "pool1": { "name": "pool1", "gateway": "100.64.0.1", "mask": "255.255.252.0",
+                 "sections": { "0": ["100.64.0.2", "100.64.3.254"] }, "dns": ["8.8.8.8", "1.1.1.1"] }
+    },
+    "ipv6_prefixes": {
+      "pfx-nd": { "name": "pfx-nd", "kind": "local", "prefix": "2001:db8:100::/48", "assign_len": 64 },
+      "pfx-pd": { "name": "pfx-pd", "kind": "delegation", "prefix": "2001:db8:8000::/40", "assign_len": 56 }
+    },
+    "ipv6_pools": {
+      "v6-nd": { "name": "v6-nd", "kind": "local", "prefix": "pfx-nd", "dns": ["2001:4860:4860::8888"] },
+      "v6-pd": { "name": "v6-pd", "kind": "delegation", "prefix": "pfx-pd", "dns": ["2001:4860:4860::8888"] }
+    },
+    "qos_profiles": {
+      "PLANO-100M": { "name": "PLANO-100M", "up_cir_kbps": 51200, "down_cir_kbps": 102400 },
+      "PLANO-300M": { "name": "PLANO-300M", "up_cir_kbps": 153600, "down_cir_kbps": 307200 },
+      "BLOQUEIO":   { "name": "BLOQUEIO", "up_cir_kbps": 256, "down_cir_kbps": 512 }
+    },
+    "radius_groups": {
+      "erp": { "name": "erp", "auth_servers": [["192.168.36.50", 1812]],
+               "acct_servers": [["192.168.36.50", 1813]], "shared_key": "Huawei@123" }
+    },
+    "auth_schemes": { "default0": ["local"], "auth-local": ["local"], "auth-radius": ["radius"] },
+    "acct_schemes": { "default0": "none", "acct-none": "none", "acct-radius": "radius" },
+    "domains": {
+      "isp1": { "name": "isp1", "authentication_scheme": "auth-local", "accounting_scheme": "acct-none",
+                "ip_pool": "pool1", "radius_group": "", "ipv6_pools": ["v6-nd", "v6-pd"] },
+      "erp":  { "name": "erp", "authentication_scheme": "auth-radius", "accounting_scheme": "acct-radius",
+                "ip_pool": "pool1", "radius_group": "erp", "ipv6_pools": ["v6-nd", "v6-pd"] }
+    },
+    "local_users": {
+      "teste@isp1": { "username": "teste@isp1", "password": "Huawei@123", "service_types": ["ppp"], "level": 0 },
+      "automacao":  { "username": "automacao", "password": "Huawei@123", "service_types": ["ssh", "telnet"], "level": 3 }
+    },
+    "interfaces": {
+      "GigabitEthernet0/0/0": ["description GERENCIA", "ip address 192.168.36.1 255.255.255.0"],
+      "LoopBack0": ["description ROUTER-ID", "ip address 10.255.255.1 255.255.255.255"],
+      "GigabitEthernet0/0/1": ["description UPLINK", "ip netstream inbound", "ip netstream outbound",
+                               "ipv6 netstream inbound", "ipv6 netstream outbound"],
+      "Virtual-Template1": [
+        "ppp authentication-mode auto"
+      ],
+      "GigabitEthernet0/0/2.100": ["user-vlan 100", "pppoe-server bind Virtual-Template 1", "bas",
+                                   " access-type layer2-subscriber default-domain authentication isp1",
+                                   " authentication-method ppp"]
+    }
+  }
+}

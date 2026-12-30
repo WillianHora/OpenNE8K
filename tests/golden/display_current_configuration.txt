@@ -1,0 +1,166 @@
+# display current-configuration
+!Software Version <VER>
+#
+sysname BRAS-LAB-01
+#
+ip netstream timeout active 1
+ip netstream timeout inactive 15
+#
+radius-server group erp
+ radius-server authentication 192.168.36.50 1812 weight 0
+ radius-server accounting 192.168.36.50 1813 weight 0
+ radius-server shared-key-cipher %^%#************************%^%#
+#
+qos-profile PLANO-100M
+ car cir 51200 inbound
+ car cir 102400 outbound
+#
+qos-profile PLANO-300M
+ car cir 153600 inbound
+ car cir 307200 outbound
+#
+qos-profile BLOQUEIO
+ car cir 256 inbound
+ car cir 512 outbound
+#
+ip pool pool1 bas local
+ gateway 100.64.0.1 255.255.252.0
+ section 0 100.64.0.2 100.64.3.254
+ dns-server 8.8.8.8 1.1.1.1
+#
+ipv6 prefix pfx-nd local
+ prefix 2001:db8:100::/48
+#
+ipv6 prefix pfx-pd delegation
+ prefix 2001:db8:8000::/40 delegating-prefix-length 56
+#
+ipv6 pool v6-nd bas local
+ prefix pfx-nd
+ dns-server 2001:4860:4860::8888
+#
+ipv6 pool v6-pd bas delegation
+ prefix pfx-pd
+ dns-server 2001:4860:4860::8888
+#
+aaa
+ authentication-scheme default0
+  authentication-mode local
+ #
+ authentication-scheme auth-local
+  authentication-mode local
+ #
+ authentication-scheme auth-radius
+  authentication-mode radius
+ #
+ accounting-scheme default0
+  accounting-mode none
+ #
+ accounting-scheme acct-none
+  accounting-mode none
+ #
+ accounting-scheme acct-radius
+  accounting-mode radius
+ #
+ local-user teste@isp1 password irreversible-cipher $1c$********************$
+ local-user teste@isp1 service-type ppp
+ local-user automacao password irreversible-cipher $1c$********************$
+ local-user automacao service-type ssh telnet
+ local-user automacao level 3
+ local-user cliente2@isp1 password irreversible-cipher $1c$********************$
+ local-user cliente2@isp1 service-type ppp
+ domain isp1
+  authentication-scheme auth-local
+  accounting-scheme acct-none
+  ip-pool pool1
+  ipv6-pool v6-nd
+  ipv6-pool v6-pd
+ #
+ domain erp
+  authentication-scheme auth-radius
+  accounting-scheme acct-radius
+  radius-server group erp
+  ip-pool pool1
+  ipv6-pool v6-nd
+  ipv6-pool v6-pd
+ #
+#
+interface Virtual-Template1
+ ppp authentication-mode auto
+#
+interface GigabitEthernet0/0/0
+ undo shutdown
+ description GERENCIA
+ ip address 192.168.36.1 255.255.255.0
+#
+interface GigabitEthernet0/0/1
+ undo shutdown
+ description UPLINK
+ ip netstream inbound
+ ip netstream outbound
+ ipv6 netstream inbound
+ ipv6 netstream outbound
+#
+interface GigabitEthernet0/0/2
+ undo shutdown
+#
+interface GigabitEthernet0/0/2.100
+ user-vlan 100
+ pppoe-server bind Virtual-Template 1
+ bas
+ #
+  access-type layer2-subscriber default-domain authentication isp1
+  authentication-method ppp
+ #
+#
+interface GigabitEthernet0/0/3
+ undo shutdown
+#
+interface GigabitEthernet0/0/4
+ undo shutdown
+#
+interface GigabitEthernet0/0/5
+ undo shutdown
+#
+interface GigabitEthernet0/0/6
+ undo shutdown
+#
+interface GigabitEthernet0/0/7
+ undo shutdown
+#
+interface GigabitEthernet0/0/8
+ undo shutdown
+#
+interface LoopBack0
+ description ROUTER-ID
+ ip address 10.255.255.1 255.255.255.255
+#
+bgp 65000
+ router-id 10.255.255.1
+ #
+ ipv4-family unicast
+  undo synchronization
+  import-route unr
+ #
+ ipv6-family unicast
+  import-route unr
+ #
+#
+snmp-agent
+snmp-agent local-engineid 800007DB0300E0FC27005D
+snmp-agent community complexity-check disable
+snmp-agent community read cipher %^%#************************%^%#
+#
+snmp-agent sys-info contact noc@lab
+snmp-agent sys-info location lab
+snmp-agent sys-info version all
+#
+snmp-agent trap enable
+#
+stelnet server enable
+telnet server enable
+#
+user-interface vty 0 4
+ authentication-mode aaa
+ protocol inbound all
+#
+return

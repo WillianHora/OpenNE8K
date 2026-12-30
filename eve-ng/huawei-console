@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Console do nó no EVE-NG/PNETLab: liga a serial (ttyS0) e o VNC (tty1) direto na CLI do simulador.
+
+É o shell do usuário "console" (login automático). Abre Telnet em 127.0.0.1:23, passa o terminal em
+modo raw e descarta a negociação Telnet. Quando a sessão termina (quit), volta para o Username:.
+"""
+import os
+import select
+import socket
+import sys
+import termios
+import time
+import tty
+
+HOST, PORT = "127.0.0.1", int(os.environ.get("HUAWEI_SIM_TELNET_PORT", "23"))
+IAC, SB, SE = 255, 250, 240
+
+
+def strip_telnet(data: bytes, state: dict) -> bytes:
+    out = bytearray()
+    for b in data:
+        st = state.get("s", 0)
+        if st == 0:
+            if b == IAC:
+                state["s"] = 1
+            else:
+                out.append(b)
+        elif st == 1:                      # depois do IAC
+            if b == IAC:
+                out.append(IAC)
+                state["s"] = 0
+            elif b == SB:
+                state["s"] = 3
+            elif 251 <= b <= 254:          # WILL/WONT/DO/DONT + opção
+                state["s"] = 2
+            else:
+                state["s"] = 0
+        elif st == 2:
+            state["s"] = 0
+        elif st == 3:                      # subnegociação até IAC SE
+            if b == IAC:
+                state["s"] = 4
+        elif st == 4:
+            state["s"] = 0 if b == SE else 3
+    return bytes(out)
+
+
+def session(fd_in, fd_out):
+    s = socket.create_connection((HOST, PORT))
+    state = {}
+    try:
+        while True:
+            r, _, _ = select.select([s, fd_in], [], [])
+            if s in r:
+                data = s.recv(65536)
+                if not data:
+                    return
+                os.write(fd_out, strip_telnet(data, state))
+            if fd_in in r:
+                data = os.read(fd_in, 1024)
+                if not data:
+                    return
+                s.sendall(data.replace(bytes([IAC]), bytes([IAC, IAC])))
+    finally:
+        s.close()
+
+
+def main():
+    fd_in, fd_out = sys.stdin.fileno(), sys.stdout.fileno()
+    old = termios.tcgetattr(fd_in) if os.isatty(fd_in) else None
+    while True:
+        try:
+            if old:
+                tty.setraw(fd_in)
+            session(fd_in, fd_out)
+        except OSError:
+            if old:
+                termios.tcsetattr(fd_in, termios.TCSADRAIN, old)
+            time.sleep(1)                  # o serviço ainda está subindo: espera em silêncio
+            continue
+        finally:
+            if old:
+                termios.tcsetattr(fd_in, termios.TCSADRAIN, old)
+        os.write(fd_out, b"\r\n")
+        time.sleep(0.5)
+
+
+if __name__ == "__main__":
+    main()

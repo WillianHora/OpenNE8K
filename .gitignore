@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# estado e chaves gerados em execução
+sim_state*.json
+ssh_host_key
+ssh_host_key.pub
+mac-seed
+
+# artefatos do build da imagem EVE-NG/PNETLab
+build/
+*.qcow2
+eve-ng/vm-config.json

@@ -1,0 +1,29 @@
+# Template do EVE-NG/PNETLab para o simulador Huawei NE8000 (huawei-sim).
+# Imagem em /opt/unetlab/addons/qemu/huaweisim-<versao>/virtioa.qcow2
+---
+type: qemu
+description: Huawei NE8000 (huawei-sim)
+name: NE8000-SIM
+cpulimit: 1
+icon: Router-2D-Gen-White-S.svg
+cpu: 1
+ram: 1024
+ethernet: 4
+eth_name:
+- GE0/0/0
+- GE0/0/1
+- GE0/0/2
+- GE0/0/3
+- GE0/0/4
+- GE0/0/5
+- GE0/0/6
+- GE0/0/7
+- GE0/0/8
+console: telnet
+shutdown: 1
+qemu_arch: x86_64
+qemu_version: 2.12.0
+qemu_nic: virtio-net-pci
+qemu_options: -machine type=pc,accel=kvm -serial mon:stdio -nographic -no-user-config
+  -rtc base=utc -boot order=c
+...
