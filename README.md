@@ -1,6 +1,11 @@
-# OpenNE8K — Simulador do Huawei VRP8 (NE40E / NetEngine 8000)
+# OpenNE8K — Simulador do Huawei VRP8 (NE40E / NetEngine 8000): roteador BGP e BRAS PPPoE
 
-Simulador do **VRP8**, o sistema dos roteadores Huawei NE40E e NetEngine 8000, para uso em laboratório. Reproduz a CLI (views, `?`, Tab, `commit` em duas etapas, rollback e mensagens de erro) e o funcionamento como BRAS: PPPoE, AAA/RADIUS, BGP, SNMP e NetStream. Serve para estudar o VRP8, testar automações e validar integrações com RADIUS, ERP e monitoramento sem precisar da imagem oficial nem mexer na rede de produção.
+Simulador do **VRP8**, o sistema dos roteadores Huawei NE40E e NetEngine 8000, para uso em laboratório. Reproduz a CLI (views, `?`, Tab, `commit` em duas etapas, rollback e mensagens de erro) e funciona nos dois papéis do equipamento:
+
+- **Roteador:** BGP real com outros roteadores (IPv4 e IPv6), rotas estáticas, subinterfaces dot1q/QinQ e ACL.
+- **BRAS:** servidor PPPoE, AAA/RADIUS com CoA, pools IPv4/IPv6 e controle de banda.
+
+Também tem SNMP, NetStream/NetFlow e syslog para monitoramento. Serve para estudar o VRP8, testar automações e validar integrações com RADIUS, ERP e monitoramento sem precisar da imagem oficial nem mexer na rede de produção.
 
 O pacote e os scripts usam o nome `huawei-sim`.
 
